@@ -6,4 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "pylint>=4.0.4",
+    "pymongo>=4.16.0",
+    "pytest>=9.0.2",
+    "python-dotenv>=1.2.1",
 ]
