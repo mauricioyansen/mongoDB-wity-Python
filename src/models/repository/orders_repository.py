@@ -1,7 +1,8 @@
 from src.models.connection.connection_handler import DbConnectionHandler
+from .interfaces.orders_repository import IOrdersRepository
 
 
-class OrdersRepository:
+class OrdersRepository(IOrdersRepository):
     def __init__(self, db_connection: DbConnectionHandler) -> None:
         self.__db_connection = db_connection
         self.__collection = "orders"
