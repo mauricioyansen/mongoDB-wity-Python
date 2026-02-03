@@ -8,8 +8,13 @@ class RegistryOrder:
     def __init__(self, orders_repository: IOrdersRepository) -> None:
         self.__orders_repository = orders_repository
 
-    def registry(self, req: HttpRequest) -> None:
+    def registry(self, req: HttpRequest) -> HttpResponse:
         try:
+            if not req.body:
+                return HttpResponse(
+                    status_code=400, body={"error": "Request body is required"}
+                )
+
             order_data = req.body
             new_order = self.__format_new_order(order_data)
             self.__registry_order(new_order)
