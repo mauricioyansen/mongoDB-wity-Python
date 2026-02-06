@@ -21,7 +21,17 @@ def test_registry_order_success():
     registry_order_use_case = RegistryOrder(orders_repository_mock)
 
     http_request = HttpRequest(
-        body={"data": {"product_id": 1, "quantity": 2, "price": 100.0}}
+        body={
+            "data": {
+                "name": "Kartana",
+                "address": "Limeira",
+                "cupom": False,
+                "items": [
+                    {"item": "Coca", "quantity": 5},
+                    {"item": "Pizza", "quantity": 1},
+                ],
+            }
+        }
     )
 
     # Act
@@ -32,9 +42,9 @@ def test_registry_order_success():
     assert response.body == {"message": "Order registered successfully."}
     assert len(orders_repository_mock.inserted_orders) == 1
     inserted_order = orders_repository_mock.inserted_orders[0]
-    assert inserted_order["product_id"] == 1
-    assert inserted_order["quantity"] == 2
-    assert inserted_order["price"] == 100.0
+    assert inserted_order["name"] == "Kartana"
+    assert inserted_order["address"] == "Limeira"
+    assert inserted_order["cupom"] is False
     assert "created_at" in inserted_order
 
 
@@ -44,12 +54,24 @@ def test_registry_order_failure():
     registry_order_use_case = RegistryOrder(orders_repository_mock)
 
     http_request = HttpRequest(
-        body={"data": {"product_id": 1, "quantity": 2, "price": 100.0}}
+        body={
+            "data": {
+                "name": "Kartana",
+                "address": "Limeira",
+                "cupom": False,
+                "items": [
+                    {"item": "Coca", "quantity": 5},
+                    {"item": "Pizza", "quantity": 1},
+                ],
+            }
+        }
     )
 
     # Act
     response = registry_order_use_case.registry(http_request)
 
     # Assert
-    assert response.status_code == 400
-    assert response.body == {"error": "Database error"}
+    assert response.status_code == 500
+    assert response.body == {
+        "errors": [{"detail": "Database error", "title": "Internal Server Error"}]
+    }

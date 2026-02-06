@@ -2,6 +2,8 @@ from datetime import datetime
 from src.models.repository.interfaces.orders_repository import IOrdersRepository
 from src.main.http_types.http_request import HttpRequest
 from src.main.http_types.http_response import HttpResponse
+from src.validators.registry_order_validator import registry_order_validator
+from src.errors.error_handler import error_handler
 
 
 class RegistryOrder:
@@ -10,17 +12,16 @@ class RegistryOrder:
 
     def registry(self, req: HttpRequest) -> HttpResponse:
         try:
-            if not req.body:
-                return HttpResponse(
-                    status_code=400, body={"error": "Request body is required"}
-                )
-
-            order_data = req.body
-            new_order = self.__format_new_order(order_data)
+            body = req.body
+            self.__validate_body(body)
+            new_order = self.__format_new_order(body)
             self.__registry_order(new_order)
             return self.__format_response()
         except Exception as e:
-            return HttpResponse(status_code=400, body={"error": str(e)})
+            return error_handler(e)
+
+    def __validate_body(self, body: dict) -> None:
+        registry_order_validator(body)
 
     def __format_new_order(self, order_data: dict) -> dict:
         new_order = order_data["data"]
