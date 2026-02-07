@@ -1,3 +1,4 @@
+from bson import ObjectId
 from src.models.connection.connection_handler import DbConnectionHandler
 from .interfaces.orders_repository import IOrdersRepository
 
@@ -22,7 +23,7 @@ class OrdersRepository(IOrdersRepository):
 
     def find_order_by_id(self, order_id: str) -> dict:
         collection = self.__db_connection.get_collection(self.__collection)
-        data = collection.find_one({"order_id": order_id})
+        data = collection.find_one({"_id": ObjectId(order_id)})
         return data
 
     def find_first_order(self, order_filter: dict) -> dict:
@@ -42,7 +43,7 @@ class OrdersRepository(IOrdersRepository):
 
     def edit_order(self, order_id: str, update_data: dict) -> None:
         collection = self.__db_connection.get_collection(self.__collection)
-        collection.update_one({"order_id": order_id}, {"$set": update_data})
+        collection.update_one({"_id": ObjectId(order_id)}, {"$set": update_data})
 
     def edit_orders_bulk(self, order_filter: dict, update_data: dict) -> None:
         collection = self.__db_connection.get_collection(self.__collection)

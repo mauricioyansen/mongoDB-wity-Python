@@ -24,6 +24,7 @@ class RegistryFinder:
         return order
 
     def __format_response(self, order: dict) -> HttpResponse:
+        order["_id"] = str(order["_id"])
         return HttpResponse(
             status_code=200,
             body={"data": {"count": 1, "type": "Order", "attributes": order}},
